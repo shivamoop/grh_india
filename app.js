@@ -124,21 +124,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const statsSection = document.querySelector('.stats-ribbon');
   if (statsSection) {
-    const statsObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && !hasCounted) {
-          hasCounted = true;
-          counterElements.forEach(counter => {
-            const target = parseInt(counter.getAttribute('data-target'), 10);
-            if (!isNaN(target)) {
-              countUp(counter, target);
-            }
-          });
+    const triggerCounters = () => {
+      if (hasCounted) return;
+      hasCounted = true;
+      counterElements.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'), 10);
+        if (!isNaN(target)) {
+          countUp(counter, target);
         }
       });
-    }, { threshold: 0.2 });
+    };
 
-    statsObserver.observe(statsSection);
+    // Immediate check if already visible in viewport
+    const rect = statsSection.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom >= 0) {
+      triggerCounters();
+    } else {
+      const statsObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            triggerCounters();
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      statsObserver.observe(statsSection);
+    }
   }
 
 
