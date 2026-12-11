@@ -983,9 +983,19 @@
           <!-- Big Map Frame Wrapper -->
           <div class="map-frame-wrapper">
             <iframe id="company-map-frame" class="company-map-frame"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=77.0600%2C28.4420%2C77.1260%2C28.4840&amp;layer=mapnik&amp;marker=28.4635%2C77.0935"
+              data-src="https://www.openstreetmap.org/export/embed.html?bbox=77.0600%2C28.4420%2C77.1260%2C28.4840&amp;layer=mapnik&amp;marker=28.4635%2C77.0935"
               title="GR Healthaids Corporate Location - Sector 43 Gurugram" loading="lazy">
             </iframe>
+
+            <!-- Consent Gate for External OpenStreetMap Embed -->
+            <div class="map-consent-overlay" id="map-consent-overlay">
+              <div class="map-consent-card">
+                <i class="fas fa-map-marked-alt" style="font-size: 1.75rem; color: var(--teal); margin-bottom: 0.5rem;"></i>
+                <h4>External Interactive Map (OpenStreetMap)</h4>
+                <p>Loading this interactive map transmits your IP address to OpenStreetMap. Load once or enable Functional storage.</p>
+                <button type="button" class="btn btn-teal" id="load-osm-map-btn">Load Interactive Map</button>
+              </div>
+            </div>
 
             <!-- Static Location Pointer & Floating Information Card -->
             <div class="map-pointer-pin-wrapper" id="map-pointer-pin-wrapper">
@@ -1525,6 +1535,11 @@
                 required></textarea>
             </div>
 
+            <label class="grh-consent-check">
+              <input type="checkbox" id="requisition-consent" required>
+              <span>I consent to GR Healthaids Pvt. Ltd. processing my requisition details in accordance with the <button type="button" class="grh-inline-legal" data-open-legal="privacy">Privacy &amp; DPDP/GDPR Notice</button>. *</span>
+            </label>
+
             <button type="submit" class="btn btn-teal" style="width: 100%; padding: 0.95rem; font-size: 1rem;"
               id="submit-btn">
               <i class="fas fa-paper-plane"></i> Submit Requisition / Partner Inquiry
@@ -1606,10 +1621,11 @@
       <div>
         &copy; 1990 &ndash; 2026 GR Healthaids Pvt. Ltd. All Rights Reserved.
       </div>
-      <div style="display: flex; gap: 1.5rem;">
-        <a href="#hero" style="color: rgba(255,255,255,0.6);">Privacy Policy</a>
-        <a href="#hero" style="color: rgba(255,255,255,0.6);">Quality Compliance</a>
-        <a href="#hero" style="color: rgba(255,255,255,0.6);">CDSCO Regulatory</a>
+      <div class="grh-footer-legal">
+        <button type="button" class="grh-legal-btn" data-open-legal="privacy">Privacy Policy</button>
+        <button type="button" class="grh-legal-btn" data-open-legal="cookies">Cookie Policy</button>
+        <button type="button" class="grh-legal-btn" id="grh-cookie-prefs-btn">Cookie Settings</button>
+        <button type="button" class="grh-legal-btn" data-open-legal="terms">Terms &amp; Grievance</button>
       </div>
     </div>
   </footer>
@@ -1648,6 +1664,88 @@
       </div>
     </div>
   </div>
+
+  <!-- Cookie & Privacy Preferences Modal -->
+  <div class="modal-backdrop" id="grh-cookie-modal" role="dialog" aria-modal="true" aria-labelledby="grh-cookie-title">
+    <div class="modal-window" style="max-width: 620px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.3rem; color: var(--navy);" id="grh-cookie-title">Cookie &amp; Privacy Preferences</h3>
+          <span style="font-size: 0.75rem; color: var(--teal); font-weight: 700;">DPDP Act 2023 &bull; GDPR / ePrivacy &bull; CCPA/CPRA</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="grh-cookie-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="grh-consent-desc">
+          GR Healthaids Pvt. Ltd. loads external interactive embeds (such as OpenStreetMap) and optional storage only with your explicit opt-in consent. You can update or withdraw consent anytime.
+        </p>
+        <div id="grh-gpc-note" class="grh-gpc-badge" hidden>
+          Global Privacy Control (GPC) signal detected &mdash; optional categories are automatically disabled.
+        </div>
+        <div class="grh-consent-cats">
+          <div class="grh-consent-row">
+            <div>
+              <strong>Strictly Necessary Storage</strong>
+              <p>Stores your privacy consent preference and form submission state.</p>
+            </div>
+            <span class="grh-cat-badge">Always Active</span>
+          </div>
+          <label class="grh-consent-row">
+            <div>
+              <strong>Functional &amp; External Map Embeds</strong>
+              <p>Allows loading the interactive OpenStreetMap locator across Gurugram, Delhi, Mumbai &amp; Bengaluru hubs.</p>
+            </div>
+            <input type="checkbox" id="grh-toggle-functional" class="grh-consent-switch">
+          </label>
+          <label class="grh-consent-row">
+            <div>
+              <strong>Analytics &amp; Performance</strong>
+              <p>Optional diagnostic metrics. Disabled by default.</p>
+            </div>
+            <input type="checkbox" id="grh-toggle-analytics" class="grh-consent-switch">
+          </label>
+        </div>
+        <div class="grh-consent-actions">
+          <button type="button" class="btn btn-outline" id="grh-modal-reject">Reject Non-Essential</button>
+          <button type="button" class="btn btn-outline" id="grh-modal-save">Save Preferences</button>
+          <button type="button" class="btn btn-teal" id="grh-modal-accept">Accept All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal / Privacy / DPDP Grievance Modal -->
+  <div class="modal-backdrop" id="grh-legal-modal" role="dialog" aria-modal="true" aria-labelledby="grh-legal-title">
+    <div class="modal-window" style="max-width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.3rem; color: var(--navy);" id="grh-legal-title">Privacy &amp; Regulatory Notice</h3>
+          <span style="font-size: 0.75rem; color: var(--teal); font-weight: 700;">GR Healthaids Pvt. Ltd.</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="grh-legal-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="grh-legal-body"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Cookie Consent Banner -->
+  <aside class="grh-cookie-banner" id="grh-cookie-banner" hidden role="dialog" aria-label="Cookie and privacy consent notice">
+    <div class="grh-cookie-banner-inner">
+      <div class="grh-cookie-copy">
+        <strong>Your Privacy &amp; Cookie Choices</strong>
+        <p>
+          We use strictly necessary browser storage for core operation. External map embeds and optional analytics require your prior consent under <strong>India DPDP Act 2023</strong>, <strong>GDPR / ePrivacy</strong>, and <strong>CCPA/CPRA</strong>.
+          <button type="button" class="grh-inline-legal" data-open-legal="privacy">Privacy Policy</button> &bull;
+          <button type="button" class="grh-inline-legal" data-open-legal="cookies">Cookie Policy</button>
+        </p>
+      </div>
+      <div class="grh-cookie-btns">
+        <button type="button" class="btn btn-outline btn-sm-grh" id="grh-reject-btn">Reject All</button>
+        <button type="button" class="btn btn-outline btn-sm-grh" id="grh-customize-btn">Customize</button>
+        <button type="button" class="btn btn-teal btn-sm-grh" id="grh-accept-btn">Accept All</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- JavaScript Interaction Logic -->
   <script src="app.js?v=3.0"></script>

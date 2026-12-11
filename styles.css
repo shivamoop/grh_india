@@ -4,8 +4,6 @@
    Clean, Modern, Animated, Medical Precision
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-
 :root {
   /* Strict Brand Palette */
   --teal: #1eb8c9;
@@ -25,8 +23,8 @@
   --bg-navy-glass: rgba(26, 69, 120, 0.92);
 
   /* Typography */
-  --font-heading: 'Outfit', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --text-primary: #1a4578;
   --text-secondary: #475569;
   --text-muted: #64748b;
@@ -3128,4 +3126,225 @@ img {
   .thickness-btn {
     flex: 1 1 100%;
   }
+}
+
+/* Consent Gate, Legal Links & Cookie Banner */
+.map-consent-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(248, 250, 252, 0.94);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.map-consent-overlay[hidden] {
+  display: none;
+}
+
+.map-consent-card {
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.map-consent-card h4 {
+  color: var(--navy);
+  margin-bottom: 0.45rem;
+}
+
+.map-consent-card p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.grh-consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.grh-consent-check input {
+  margin-top: 0.22rem;
+  accent-color: var(--teal);
+  flex-shrink: 0;
+}
+
+.grh-inline-legal {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.grh-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.grh-legal-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.grh-legal-btn:hover {
+  color: var(--teal);
+}
+
+.grh-cookie-banner {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2500;
+  max-width: 1120px;
+  margin-inline: auto;
+  background: #ffffff;
+  border: 1.5px solid var(--navy);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  padding: 1.05rem 1.3rem;
+}
+
+.grh-cookie-banner[hidden] {
+  display: none;
+}
+
+.grh-cookie-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.grh-cookie-copy {
+  flex: 1 1 420px;
+}
+
+.grh-cookie-copy strong {
+  display: block;
+  color: var(--navy);
+  margin-bottom: 0.2rem;
+  font-size: 0.96rem;
+}
+
+.grh-cookie-copy p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.grh-cookie-btns,
+.grh-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+
+.btn-sm-grh {
+  padding: 0.5rem 0.95rem;
+  font-size: 0.84rem;
+}
+
+.grh-consent-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.grh-gpc-badge {
+  background: var(--teal-subtle);
+  border: 1px solid var(--teal);
+  color: var(--navy);
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+
+.grh-consent-cats {
+  display: grid;
+  gap: 0.7rem;
+  margin-bottom: 1.25rem;
+}
+
+.grh-consent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.grh-consent-row strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.grh-consent-row p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.grh-cat-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--teal-hover);
+  white-space: nowrap;
+}
+
+.grh-consent-switch {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+  flex-shrink: 0;
+}
+
+.grh-legal-doc h4 {
+  font-size: 0.95rem;
+  color: var(--navy);
+  margin: 0.95rem 0 0.3rem;
+}
+
+.grh-legal-doc p,
+.grh-legal-doc li {
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+.grh-legal-doc ul {
+  padding-left: 1.15rem;
+  margin: 0.3rem 0;
 }

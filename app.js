@@ -441,6 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  let osmMapUnlocked = false;
   window.activateHub = (hubKey) => {
     const data = hubData[hubKey] || hubData.gurugram;
     const mapFrame = document.getElementById('company-map-frame');
@@ -451,7 +452,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const mapLink = document.getElementById('pointer-map-link');
 
     if (mapFrame) {
-      mapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${data.osmBbox}&layer=mapnik&marker=${data.marker}`;
+      const targetUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${data.osmBbox}&layer=mapnik&marker=${data.marker}`;
+      mapFrame.dataset.src = targetUrl;
+      if (osmMapUnlocked) {
+        mapFrame.src = targetUrl;
+      }
     }
     if (headerAddr) headerAddr.textContent = data.address;
     if (cardTitle) cardTitle.textContent = data.name;
@@ -738,6 +743,11 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
 
     const form = document.getElementById('requisition-form');
+    const consentCb = document.getElementById('requisition-consent');
+    if (consentCb && !consentCb.checked) {
+      consentCb.focus();
+      return;
+    }
     const banner = document.getElementById('form-success-banner');
     const ticketText = document.getElementById('success-ticket-text');
     const submitBtn = document.getElementById('submit-btn');
@@ -804,4 +814,150 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 13. DPDP ACT 2023 / GDPR / EPRIVACY / CCPA CONSENT & MAP GATE
+  // =========================================================================
+  const CONSENT_KEY = 'grh_consent_v1';
+  const gpcEnabled = Boolean(navigator.globalPrivacyControl);
+  const cookieBanner = document.getElementById('grh-cookie-banner');
+  const cookieModal = document.getElementById('grh-cookie-modal');
+  const legalModal = document.getElementById('grh-legal-modal');
+  const legalBody = document.getElementById('grh-legal-body');
+  const toggleFunctional = document.getElementById('grh-toggle-functional');
+  const toggleAnalytics = document.getElementById('grh-toggle-analytics');
+  const gpcNote = document.getElementById('grh-gpc-note');
+  const mapOverlay = document.getElementById('map-consent-overlay');
+  const mapFrameEl = document.getElementById('company-map-frame');
+  const loadMapBtn = document.getElementById('load-osm-map-btn');
+
+  const unlockOsmMap = () => {
+    osmMapUnlocked = true;
+    if (mapFrameEl && mapFrameEl.dataset.src && !mapFrameEl.getAttribute('src')) {
+      mapFrameEl.src = mapFrameEl.dataset.src;
+    }
+    if (mapOverlay) mapOverlay.setAttribute('hidden', '');
+  };
+
+  if (loadMapBtn) {
+    loadMapBtn.addEventListener('click', unlockOsmMap);
+  }
+
+  const readConsent = () => {
+    try {
+      const raw = localStorage.getItem(CONSENT_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    const match = document.cookie.match(new RegExp(`(?:^|; )${CONSENT_KEY}=([^;]*)`));
+    if (match) {
+      try { return JSON.parse(decodeURIComponent(match[1])); } catch (_) {}
+    }
+    return null;
+  };
+
+  const applyConsentEffects = (prefs) => {
+    if (prefs && prefs.functional) {
+      unlockOsmMap();
+    }
+  };
+
+  const writeConsent = (prefs) => {
+    const payload = {
+      necessary: true,
+      functional: Boolean(prefs.functional),
+      analytics: Boolean(prefs.analytics),
+      gpcApplied: gpcEnabled,
+      updatedAt: new Date().toISOString()
+    };
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${CONSENT_KEY}=${encodeURIComponent(JSON.stringify(payload))}; Max-Age=15552000; Path=/; SameSite=Lax${secure}`;
+    try { localStorage.setItem(CONSENT_KEY, JSON.stringify(payload)); } catch (_) {}
+    if (cookieBanner) cookieBanner.setAttribute('hidden', '');
+    applyConsentEffects(payload);
+    return payload;
+  };
+
+  const openGrhModal = (el) => { if (el) el.classList.add('active'); };
+  const closeGrhModal = (el) => { if (el) el.classList.remove('active'); };
+
+  const openCookiePrefs = () => {
+    const curr = readConsent() || { functional: false, analytics: false };
+    if (toggleFunctional) toggleFunctional.checked = gpcEnabled ? false : Boolean(curr.functional);
+    if (toggleAnalytics) toggleAnalytics.checked = gpcEnabled ? false : Boolean(curr.analytics);
+    if (gpcNote) {
+      if (gpcEnabled) gpcNote.removeAttribute('hidden');
+      else gpcNote.setAttribute('hidden', '');
+    }
+    openGrhModal(cookieModal);
+  };
+
+  const legalDocs = {
+    privacy: `
+      <div class="grh-legal-doc">
+        <h4>Data Fiduciary &amp; Purpose (India DPDP Act 2023 / GDPR)</h4>
+        <p><strong>GR Healthaids Pvt. Ltd.</strong> (Golf Course Road, Sector 43, Gurugram, Delhi NCR, India) collects requisition form details (name, institution, email, phone, clinical requirements) strictly to process hospital requisitions, clinical sample requests, and distributor enquiries.</p>
+        <h4>Consent &amp; Withdrawal</h4>
+        <p>Optional map embeds and browser storage operate only on your explicit consent. You may withdraw or update consent anytime via <strong>Cookie Settings</strong> in the footer.</p>
+        <h4>Grievance Officer &amp; Data Rights</h4>
+        <p>Contact <strong>info@healthaids.in</strong> or <strong>+91-9615961587 / 0124-4258167</strong> to request access, correction, or erasure of personal data. We honor browser <strong>Global Privacy Control (GPC)</strong> signals and never sell personal data.</p>
+      </div>
+    `,
+    cookies: `
+      <div class="grh-legal-doc">
+        <h4>Cookie &amp; Third-Party Embed Policy</h4>
+        <ul>
+          <li><strong>Strictly Necessary:</strong> Stores your consent choice (<code>grh_consent_v1</code>, 180 days).</li>
+          <li><strong>Functional &amp; External Maps (Opt-In):</strong> Controls loading of the interactive OpenStreetMap locator.</li>
+          <li><strong>Analytics (Opt-In):</strong> Off by default until explicitly enabled.</li>
+          <li><strong>UI Icon CDN:</strong> Uses FontAwesome static stylesheet (<code>cdnjs.cloudflare.com</code>) without tracking cookies.</li>
+        </ul>
+      </div>
+    `,
+    terms: `
+      <div class="grh-legal-doc">
+        <h4>Terms, Medical Disclaimer &amp; Grievance Redressal</h4>
+        <p>Product information regarding MatriDerm&reg; Dermal Matrix and NATROX&reg; O&#x2082; Continuous Topical Oxygen Therapy is intended for qualified healthcare professionals and hospital procurement teams in accordance with CDSCO regulations and official Instructions for Use (IFU).</p>
+        <h4>Grievance Officer (DPDP Act 2023 &amp; IT Rules)</h4>
+        <p>GR Healthaids Pvt. Ltd. &bull; Email: <strong>info@healthaids.in</strong> &bull; Phone: <strong>+91-9615961587</strong>.</p>
+      </div>
+    `
+  };
+
+  const existing = readConsent();
+  if (!existing) {
+    if (gpcEnabled) writeConsent({ functional: false, analytics: false });
+    else if (cookieBanner) cookieBanner.removeAttribute('hidden');
+  } else {
+    applyConsentEffects(existing);
+  }
+
+  document.getElementById('grh-accept-btn')?.addEventListener('click', () => writeConsent({ functional: true, analytics: true }));
+  document.getElementById('grh-reject-btn')?.addEventListener('click', () => writeConsent({ functional: false, analytics: false }));
+  document.getElementById('grh-customize-btn')?.addEventListener('click', openCookiePrefs);
+  document.getElementById('grh-cookie-prefs-btn')?.addEventListener('click', openCookiePrefs);
+
+  document.getElementById('grh-modal-accept')?.addEventListener('click', () => { writeConsent({ functional: true, analytics: true }); closeGrhModal(cookieModal); });
+  document.getElementById('grh-modal-reject')?.addEventListener('click', () => { writeConsent({ functional: false, analytics: false }); closeGrhModal(cookieModal); });
+  document.getElementById('grh-modal-save')?.addEventListener('click', () => {
+    writeConsent({ functional: toggleFunctional?.checked, analytics: toggleAnalytics?.checked });
+    closeGrhModal(cookieModal);
+  });
+  document.getElementById('grh-cookie-modal-close')?.addEventListener('click', () => closeGrhModal(cookieModal));
+  document.getElementById('grh-legal-modal-close')?.addEventListener('click', () => closeGrhModal(legalModal));
+  cookieModal?.addEventListener('click', (e) => { if (e.target === cookieModal) closeGrhModal(cookieModal); });
+  legalModal?.addEventListener('click', (e) => { if (e.target === legalModal) closeGrhModal(legalModal); });
+
+  document.querySelectorAll('[data-open-legal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!legalBody) return;
+      legalBody.innerHTML = legalDocs[btn.dataset.openLegal] || legalDocs.privacy;
+      openGrhModal(legalModal);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeGrhModal(cookieModal);
+      closeGrhModal(legalModal);
+    }
+  });
 });
